@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Apresentação PremiaPão</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0A0F;--mid:#131318;--card:#1A1A24;--card2:#1E1E2A;
+  --o:#F47B20;--o2:#FF8F35;--red:#E63027;--white:#fff;--gray:#8888A0;--border:rgba(255,255,255,.07);
+  --gold:#E8B75A;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+[hidden]{display:none!important}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#1A0E05 0%,#0A0A0F 60%);padding:48px max(24px,env(safe-area-inset-left,0px)) 64px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:600px;max-width:100vw;height:600px;background:radial-gradient(circle,rgba(244,123,32,.14),transparent 70%);pointer-events:none}
+.hero>*{position:relative}
+.badge{display:inline-block;background:rgba(244,123,32,.12);border:1px solid rgba(244,123,32,.3);color:var(--o);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:26px}
+.logo-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(244,123,32,.10);border:1px solid rgba(244,123,32,.25);border-radius:100px;padding:8px 18px;margin-bottom:28px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--red))}
+.logo-text{font-size:14px;font-weight:800;color:var(--o);letter-spacing:.5px}
+.hero h1{font-size:clamp(26px,6vw,48px);font-weight:900;line-height:1.15;margin:0 auto 18px;letter-spacing:-.5px;max-width:780px;text-wrap:balance}
+.hero h1 span{color:var(--o)}
+.hero-sub{font-size:16px;color:var(--gray);max-width:540px;margin:0 auto 30px;line-height:1.6}
+.client{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto 32px}
+.client-logo{background:#fff;border-radius:16px;padding:14px 26px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.client-logo img{display:block;max-height:64px;max-width:240px;width:auto;height:auto;pointer-events:none;user-select:none}
+.client-name{border:1px solid var(--border);background:rgba(255,255,255,.05);border-radius:12px;padding:11px 24px}
+.client-name small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.client-name strong{font-size:20px;font-weight:800}
+.cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--o),var(--red));color:#fff;font-weight:800;font-size:16px;padding:16px 32px;border-radius:100px;text-decoration:none;box-shadow:0 8px 32px rgba(244,123,32,.35);transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(244,123,32,.45)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px;max-width:560px;margin:-28px auto 0;position:relative;z-index:2}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr);max-width:780px}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 12px;text-align:center;min-width:0}
+.stat-num{font-size:26px;font-weight:900;color:var(--o);line-height:1;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.stat-label{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+
+/* SECTION */
+.section{padding:56px 20px;max-width:760px;margin:0 auto}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--o);margin-bottom:12px}
+.section h2{font-size:clamp(22px,5vw,34px);font-weight:900;line-height:1.2;margin-bottom:10px;text-wrap:balance}
+.desc{font-size:15px;color:var(--gray);line-height:1.65;margin-bottom:30px}
+.divider{height:1px;background:var(--border);margin:0 20px}
+
+/* GARANTIAS (exclusiva) */
+.guar{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:600px){.guar{grid-template-columns:repeat(3,1fr)}}
+.guar .g{background:linear-gradient(180deg,rgba(232,183,90,.09),var(--card));border:1px solid rgba(232,183,90,.28);border-radius:16px;padding:22px 18px;min-width:0}
+.g .ic{font-size:24px;margin-bottom:10px;display:block}
+.g h3{font-size:15px;font-weight:800;margin-bottom:6px}
+.g p{font-size:13px;color:var(--gray);line-height:1.6}
+.g .seg{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:var(--gold);word-break:break-word}
+
+/* PASSOS */
+.steps{display:flex;flex-direction:column;gap:16px}
+.step{display:flex;align-items:flex-start;gap:18px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 20px;transition:border-color .2s}
+.step:hover{border-color:rgba(244,123,32,.3)}
+.step-num{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--red));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
+.step h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.step p{font-size:14px;color:var(--gray);line-height:1.55}
+
+/* CASE */
+.case{background:linear-gradient(135deg,#0C1827,#0A0A0F);border:1px solid rgba(59,130,246,.22);border-radius:20px;overflow:hidden}
+.case img{width:100%;display:block;height:auto;border-bottom:1px solid rgba(59,130,246,.15)}
+.case-body{padding:28px 24px}
+.case-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.case-logo{width:50px;height:50px;border-radius:12px;background:#1B3A5C;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#60A5FA;letter-spacing:-1px}
+.case-name{font-size:19px;font-weight:800}
+.case-seg{font-size:12px;color:var(--gray)}
+.case-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.cs{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.18);border-radius:12px;padding:14px 8px;text-align:center}
+.cs b{display:block;font-size:20px;font-weight:900;color:#60A5FA;margin-bottom:3px}
+.cs span{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.case-quote{font-size:14px;color:#94A3B8;line-height:1.65;border-left:3px solid rgba(59,130,246,.4);padding-left:16px;font-style:italic}
+
+/* PILARES */
+.pillars{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:600px){.pillars{grid-template-columns:repeat(3,1fr)}}
+.pillar{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 20px;transition:border-color .2s}
+.pillar:hover{border-color:rgba(244,123,32,.3)}
+.pillar .ic{font-size:26px;margin-bottom:12px;display:block}
+.pillar h3{font-size:15px;font-weight:700;margin-bottom:7px}
+.pillar p{font-size:13px;color:var(--gray);line-height:1.6}
+
+/* PADARIAS */
+.pads{display:grid;gap:10px}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.pad>div:first-child{min-width:0}
+.pad b{display:block;font-size:15px}
+.pad small{display:block;color:var(--gray);font-size:13px}
+.pad .addr{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:13px;color:#6f6f86}
+.pad .qty{text-align:right;flex-shrink:0}
+.pad .qty b{font-size:20px;font-weight:900;color:var(--o)}
+.pad .qty small{font-size:11px}
+
+/* MOCKUP */
+.mock{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--card)}
+.mock img{display:block;width:100%;max-height:480px;object-fit:contain;background:#07070b;pointer-events:none;user-select:none}
+
+/* AÇÃO */
+.acao{border-radius:18px;padding:26px 24px;border:1px solid rgba(232,183,90,.4);background:linear-gradient(135deg,rgba(232,183,90,.13),rgba(244,123,32,.08))}
+.acao h3{font-size:19px;color:var(--gold);margin-bottom:8px}
+.acao p{white-space:pre-line;line-height:1.65}
+
+/* COMPARATIVO */
+.cmp{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.cmp{grid-template-columns:repeat(2,1fr)}}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 18px}
+.cc.hl{background:rgba(244,123,32,.06);border-color:rgba(244,123,32,.3)}
+.cc.hl::before{content:'';display:block;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--o),var(--red));margin:-22px -18px 18px}
+.cc-name{font-size:15px;font-weight:800;margin-bottom:4px}
+.cc-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(135deg,var(--o),var(--red));padding:3px 9px;border-radius:100px;margin-bottom:18px}
+.cc-badge.g{background:rgba(255,255,255,.07);color:var(--gray)}
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--border);font-size:12.5px}
+.row:last-child{border-bottom:none;padding-bottom:0}
+.row .l{color:var(--gray);flex:1}
+.row .v{font-weight:700;text-align:right;flex:1}
+.ok{color:#34D399}.warn{color:#FBBF24}.bad{color:#F87171}
+
+/* VIGÊNCIA */
+.vig{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.vig .ic{width:40px;height:40px;border-radius:10px;background:rgba(244,123,32,.14);color:var(--o);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.vig strong{display:block}
+.vig span{font-size:13px;color:var(--gray)}
+
+/* INVESTIMENTO */
+.invest{border-radius:20px;padding:36px 22px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--o),var(--red))}
+.invest::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% -10%,rgba(255,255,255,.22),transparent 70%)}
+.invest>*{position:relative}
+.invest .l{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.invest .v{font-size:clamp(38px,8vw,62px);font-weight:900;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.invest .s{margin-top:8px;font-size:13px;color:rgba(255,255,255,.8)}
+.obs{margin-top:18px;border-left:3px solid var(--o);background:var(--card);border-radius:0 12px 12px 0;padding:14px 18px;color:#b9b9c9;white-space:pre-line;line-height:1.6}
+
+/* CTA FINAL */
+.cta-sec{padding:64px 20px;text-align:center;background:linear-gradient(180deg,#0A0A0F,#160C03)}
+.cta-sec h2{font-size:clamp(22px,5vw,36px);font-weight:900;line-height:1.2;margin-bottom:14px;text-wrap:balance}
+.cta-sec h2 span{color:var(--o)}
+.cta-sec p{font-size:15px;color:var(--gray);margin-bottom:30px;line-height:1.6}
+.btn-wpp{display:inline-flex;align-items:center;gap:12px;background:#25D366;color:#fff;font-weight:800;font-size:17px;padding:18px 36px;border-radius:100px;text-decoration:none;box-shadow:0 8px 32px rgba(37,211,102,.3);transition:transform .2s}
+.btn-wpp:hover{transform:translateY(-2px)}
+.btn-wpp svg{width:24px;height:24px}
+.cta-sub{font-size:13px!important;margin:16px 0 0!important}
+.validade{display:inline-flex;margin-top:18px;font-size:12px;font-weight:700;color:#1a1208;background:var(--gold);padding:5px 12px;border-radius:99px}
+footer{padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--border);font-size:12px;color:var(--gray);line-height:1.8}
+footer span{color:var(--o);font-weight:700}
+
+.float-wpp{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px));z-index:999;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#25D366,#1EB85A);color:#fff;font-size:14px;font-weight:800;padding:13px 22px;border-radius:100px;text-decoration:none;box-shadow:0 6px 28px rgba(37,211,102,.45)}
+.float-wpp svg{width:20px;height:20px}
+
+@media(max-width:460px){.case-stats{grid-template-columns:1fr 1fr}.case-body{padding:22px 18px}}
+</style>
+</head>
+<body>
+
+<a class="float-wpp" id="wppFloat" href="#" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.955 9.955 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 0 1-4.07-1.116l-.29-.174-3.01.896.896-3.01-.174-.29A7.96 7.96 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
+  Falar agora
+</a>
+
+<header class="hero">
+  <div class="badge" id="heroBadge">Apresentação comercial · Publicidade local</div>
+  <div><div class="logo-pill"><div class="logo-dot"></div><span class="logo-text">PremiaPão</span></div></div>
+  <h1>Sua marca no <span>café da manhã</span><br>de quem mora em Cotia.</h1>
+  <p class="hero-sub" id="heroSub">Publicidade no saquinho de pão. Sua marca chega à mesa de cada família, sem algoritmo e sem ser ignorada.</p>
+  <div class="client" id="client" hidden>
+    <div class="client-logo" id="clientLogo" hidden><img id="clientLogoImg" alt="Logo" draggable="false"></div>
+    <div class="client-name"><small>Apresentação preparada para</small><strong id="empresa"></strong></div>
+  </div>
+  <a href="#" class="cta" id="wppHero" target="_blank" rel="noopener">Quero saber mais</a>
+</header>
+
+<div class="stats" id="stats">
+  <div class="stat-card"><div class="stat-num" id="s1">—</div><div class="stat-label" id="s1l">saquinhos</div></div>
+  <div class="stat-card"><div class="stat-num" id="s2">—</div><div class="stat-label" id="s2l">padarias parceiras</div></div>
+  <div class="stat-card"><div class="stat-num" id="s3">—</div><div class="stat-label" id="s3l">famílias</div></div>
+  <div class="stat-card"><div class="stat-num" id="s4">100%</div><div class="stat-label">arte sua</div></div>
+</div>
+
+<!-- EXCLUSIVIDADE -->
+<div id="blkExcl" hidden>
+  <div class="divider" style="margin-top:56px"></div>
+  <div class="section">
+    <span class="tag">Campanha exclusiva</span>
+    <h2>Três garantias que ninguém mais recebe.</h2>
+    <p class="desc">Uma campanha desenhada para que a sua marca seja a única na mesa.</p>
+    <div class="guar">
+      <div class="g"><span class="ic">🛡️</span><h3>Exclusividade de segmento</h3><p>Nenhum concorrente do seu ramo anuncia nas padarias participantes durante a campanha.</p><span class="seg" id="segTag" hidden></span></div>
+      <div class="g"><span class="ic">🥖</span><h3>Saquinho 100% da sua marca</h3><p>Toda a tiragem leva só a sua arte. Sem outros anunciantes dividindo a atenção do cliente.</p></div>
+      <div class="g"><span class="ic">🎁</span><h3>Ação especial</h3><p>Uma mecânica criada para o público das padarias, transformando o saquinho em contato direto com a sua marca.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin-top:56px" id="divTop"></div>
+
+<!-- COMO FUNCIONA -->
+<div class="section">
+  <span class="tag">Como funciona</span>
+  <h2>Simples de contratar.<br>Impossível de ignorar.</h2>
+  <p class="desc">Do briefing ao saquinho na mão do consumidor, o processo é direto e a presença é garantida.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h3>Criamos a arte exclusiva da sua marca</h3><p>Desenvolvemos o layout do saquinho com a identidade visual da sua empresa. Um lado, dois lados: o espaço é 100% seu.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h3>Distribuímos nas padarias certas</h3><p>Os saquinhos chegam às padarias parceiras. Cada unidade atende centenas de famílias por semana, no bairro que você definiu.</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h3>Sua marca aparece toda manhã, por semanas</h3><p>Por 30 a 60 dias, a família leva sua marca para casa. O saquinho vai à mesa, fica na cozinha e é visto mais de uma vez.</p></div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PADARIAS -->
+<div id="blkPads" hidden>
+  <div class="section">
+    <span class="tag">Pontos de distribuição</span>
+    <h2 id="padTitle">Onde o seu saquinho vai estar.</h2>
+    <p class="desc">Padarias parceiras com fluxo diário de famílias do bairro.</p>
+    <div class="pads" id="pads"></div>
+  </div>
+  <div class="divider"></div>
+</div>
+
+<!-- MOCKUP -->
+<div id="blkMock" hidden>
+  <div class="section">
+    <span class="tag">Arte da campanha</span>
+    <h2>Seu anúncio no saquinho.</h2>
+    <p class="desc">Arte personalizada, aprovada por você antes da impressão.</p>
+    <div class="mock"><img id="mockImg" alt="Mockup da arte no saquinho" draggable="false"></div>
+  </div>
+  <div class="divider"></div>
+</div>
+
+<!-- AÇÃO ESPECIAL -->
+<div id="blkAcao" hidden>
+  <div class="section">
+    <span class="tag">Ação especial</span>
+    <h2>Mais que um anúncio: uma ação com o público.</h2>
+    <p class="desc">Uma mecânica criada para o público das padarias.</p>
+    <div class="acao"><h3>A mecânica da campanha</h3><p id="acaoTxt"></p></div>
+  </div>
+  <div class="divider"></div>
+</div>
+
+<!-- CASE -->
+<div class="section">
+  <span class="tag">Case real</span>
+  <h2>Quando uma marca grande<br>escolhe o saquinho de pão.</h2>
+  <p class="desc">A Alares Internet usou a PremiaPão para chegar de forma física e recorrente ao consumidor local, em três cidades ao mesmo tempo, sem depender de algoritmo.</p>
+  <div class="case">
+    <img src="case-alares.jpg" alt="Mockup do saquinho da Alares Internet" loading="lazy">
+    <div class="case-body">
+      <div class="case-head"><div class="case-logo">AL</div><div><div class="case-name">Alares Internet</div><div class="case-seg">Provedor regional · Interior de SP</div></div></div>
+      <div class="case-stats">
+        <div class="cs"><b>30.000</b><span>saquinhos</span></div>
+        <div class="cs"><b>3</b><span>cidades</span></div>
+        <div class="cs"><b>10+</b><span>padarias</span></div>
+      </div>
+      <p class="case-quote">Ibiúna, Sorocaba e Registro: a Alares usou os saquinhos de pão para construir presença física em cada cidade onde a rede estava expandindo. Presença diária, público local, sem concorrente no mesmo espaço.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- POR QUE FUNCIONA -->
+<div class="section">
+  <span class="tag">Por que funciona</span>
+  <h2>O que nenhuma mídia<br>só consegue fazer.</h2>
+  <p class="desc">Não é sobre volume de impressões. É sobre qualidade de presença.</p>
+  <div class="pillars">
+    <div class="pillar"><span class="ic">✋</span><h3>Toque físico</h3><p>O consumidor segura o saquinho. Lê. Coloca na mesa. Não existe scroll, não existe skip, não existe bloqueador de anúncio.</p></div>
+    <div class="pillar"><span class="ic">🔒</span><h3>Exclusividade total</h3><p>O saquinho é 100% seu. Nenhum concorrente divide o espaço. Sua marca é o único anunciante da peça.</p></div>
+    <div class="pillar"><span class="ic">📍</span><h3>Território e repetição</h3><p>Mesma família, mesmo saquinho, toda manhã. Por semanas seguidas. No bairro exato que você escolheu.</p></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- COMPARATIVO -->
+<div class="section">
+  <span class="tag">Comparativo de mídia</span>
+  <h2>Onde seu investimento<br>realmente funciona.</h2>
+  <p class="desc">Comparado com outras mídias locais, o saquinho de pão é o único canal que combina toque físico, exclusividade, precisão geográfica e presença diária, sem ser ignorado.</p>
+  <div class="cmp" id="cmp"></div>
+</div>
+
+<div class="divider" id="divVig" hidden></div>
+
+<!-- VIGÊNCIA -->
+<div id="blkVig" hidden>
+  <div class="section" style="padding-bottom:0">
+    <span class="tag">Vigência</span>
+    <h2 style="margin-bottom:22px">Período da campanha.</h2>
+    <div class="vig"><div class="ic">📅</div><div><strong id="vigTxt"></strong><span id="vigSub"></span></div></div>
+  </div>
+</div>
+
+<!-- INVESTIMENTO -->
+<div id="blkInv" hidden>
+  <div class="section" style="padding-bottom:0">
+    <span class="tag">Investimento</span>
+    <h2 style="margin-bottom:22px">Valor da campanha.</h2>
+    <div class="invest"><div class="l">Investimento total</div><div class="v" id="invV"></div><div class="s" id="invS"></div></div>
+  </div>
+</div>
+
+<div id="blkObs" hidden><div class="section" style="padding-bottom:0"><div class="obs" id="obsTxt"></div></div></div>
+
+<!-- CTA FINAL -->
+<div class="cta-sec" style="margin-top:56px">
+  <h2>O café da manhã começa todo dia.<br><span>Sua marca pode estar lá.</span></h2>
+  <p>Não deixe o concorrente chegar primeiro na mesa do seu cliente. A conversa começa agora.</p>
+  <a href="#" class="btn-wpp" id="wppFinal" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.955 9.955 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 0 1-4.07-1.116l-.29-.174-3.01.896.896-3.01-.174-.29A7.96 7.96 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
+    Falar pelo WhatsApp
+  </a>
+  <p class="cta-sub">Resposta em até 1 hora · Sem compromisso</p>
+  <span class="validade" id="validade" hidden></span>
+</div>
+
+<footer>
+  <span>PremiaPão</span> — Publicidade em saquinhos de pão · Cotia, SP · Franquia autorizada<br>
+  <span id="contato" style="color:var(--gray);font-weight:400"></span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const WPP = '5511989531711';
+const PIN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+function decode(){
+  try{
+    const h = location.hash.slice(1);
+    if(!h) return null;
+    return JSON.parse(decodeURIComponent(atob(h)));
+  }catch(e){ return null; }
+}
+
+// Comparativo (a linha de custo só aparece se o valor for exibido)
+const CMP = [
+  {n:'PremiaPão', b:'Recomendado', hl:true, r:[
+    ['Custo estimado/mês','a partir de R$ 3.500','ok','cost'],
+    ['Tipo de impacto','Físico · toque direto','ok'],
+    ['Exclusividade','100%','ok'],
+    ['Segmentação geográfica','Por padaria / bairro','ok'],
+    ['Frequência','Diária · café da manhã','ok'],
+    ['Pode ser ignorado?','Não','ok']]},
+  {n:'Outdoor / Busdoor', b:'Alternativa', r:[
+    ['Custo estimado/mês','R$ 3.000–8.000','warn','cost'],
+    ['Tipo de impacto','Visual · em movimento','warn'],
+    ['Exclusividade','Divide espaço visual','bad'],
+    ['Segmentação geográfica','Por via / ponto','warn'],
+    ['Frequência','Passagem (2–3 seg)','warn'],
+    ['Pode ser ignorado?','Sim','bad']]},
+  {n:'Panfletagem', b:'Alternativa', r:[
+    ['Custo estimado/mês','R$ 1.500–2.500','ok','cost'],
+    ['Tipo de impacto','Papel · alto descarte','bad'],
+    ['Exclusividade','Sim','ok'],
+    ['Segmentação geográfica','Por região','warn'],
+    ['Frequência','Única (geralmente)','bad'],
+    ['Pode ser ignorado?','Sim','bad']]},
+  {n:'Meta / Google Ads', b:'Alternativa', r:[
+    ['Custo estimado/mês','R$ 2.000–6.000','warn','cost'],
+    ['Tipo de impacto','Digital · online','warn'],
+    ['Exclusividade','Concorre com o feed','bad'],
+    ['Segmentação geográfica','Algoritmo · variável','warn'],
+    ['Frequência','Depende do budget','warn'],
+    ['Pode ser ignorado?','Sim · skip e bloqueio','bad']]}
+];
+function renderCmp(showCost){
+  const root = $('cmp'); root.textContent = '';
+  CMP.forEach(c=>{
+    const card = document.createElement('div'); card.className = 'cc' + (c.hl?' hl':'');
+    const nm = document.createElement('div'); nm.className='cc-name'; nm.textContent = c.n;
+    const bd = document.createElement('span'); bd.className='cc-badge' + (c.hl?'':' g'); bd.textContent = c.b;
+    const rows = document.createElement('div'); rows.className='rows';
+    c.r.forEach(([l,v,k,flag])=>{
+      if(flag==='cost' && !showCost) return;
+      const row = document.createElement('div'); row.className='row';
+      const a = document.createElement('span'); a.className='l'; a.textContent = l;
+      const z = document.createElement('span'); z.className='v '+k; z.textContent = v;
+      row.append(a,z); rows.appendChild(row);
+    });
+    card.append(nm,bd,rows); root.appendChild(card);
+  });
+}
+
+function wppLink(nome){
+  const t = nome ? 'Olá João! Vi a apresentação da PremiaPão preparada para ' + nome + ' e quero saber mais.'
+                 : 'Olá João! Vi a apresentação da PremiaPão e quero saber mais.';
+  return 'https://wa.me/' + WPP + '?text=' + encodeURIComponent(t);
+}
+
+function render(d){
+  const nome = (d.anunciante && d.anunciante !== 'Anunciante') ? d.anunciante : '';
+  const pads = Array.isArray(d.padarias) ? d.padarias : [];
+  const total = pads.reduce((s,p)=>s+(+p.qtd||0),0);
+  const excl = d.exclusiva === true || new URLSearchParams(location.search).get('ex') === '1' || !!(d.segmento || d.acao);
+  const preco = +d.preco || 0;
+  // Valor: só aparece se o link foi gerado com "mostrar valor" (links antigos, sem esse campo, mostram quando há preço)
+  const showVal = (d.mostrarValor === undefined ? true : d.mostrarValor === true) && preco > 0;
+
+  const link = wppLink(nome);
+  ['wppFloat','wppHero','wppFinal'].forEach(id => $(id).href = link);
+
+  if(nome){
+    $('client').hidden = false; $('empresa').textContent = nome;
+    document.title = 'Apresentação PremiaPão — ' + nome;
+    $('heroSub').textContent = 'Uma apresentação pensada para a ' + nome + ': arte exclusiva no saquinho de pão, na mesa de cada família, sem algoritmo e sem ser ignorada.';
+  }
+  if(typeof d.logo === 'string' && d.logo.startsWith('data:image/')){
+    $('client').hidden = false; $('clientLogoImg').src = d.logo; $('clientLogo').hidden = false;
+  }
+  if(excl){ $('heroBadge').textContent = 'Campanha exclusiva · Arte sua · Território definido'; }
+
+  // Números
+  if(pads.length){
+    $('s1').textContent = fmt(total); $('s1l').textContent = 'saquinhos com a sua marca';
+    $('s2').textContent = pads.length; $('s2l').textContent = pads.length>1 ? 'padarias parceiras' : 'padaria parceira';
+    $('s3').textContent = fmt(Math.round(total*2.8/1000)) + 'k'; $('s3l').textContent = 'famílias impactadas';
+  } else {
+    $('s1').textContent = '10 mil'; $('s1l').textContent = 'saquinhos/mês';
+    $('s2').textContent = '4'; $('s2l').textContent = 'padarias parceiras';
+    $('s3').textContent = 'Cotia'; $('s3l').textContent = 'cidade ativa';
+  }
+
+  // Exclusividade
+  if(excl){
+    $('blkExcl').hidden = false;
+    if(d.segmento){ $('segTag').textContent = 'Segmento: ' + d.segmento; $('segTag').hidden = false; }
+  }
+
+  // Padarias
+  if(pads.length){
+    $('blkPads').hidden = false;
+    const grid = $('pads'); grid.textContent = '';
+    pads.forEach(p=>{
+      const el = document.createElement('div'); el.className='pad';
+      const l = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = p.nome || '';
+      const s = document.createElement('small'); s.textContent = p.local || '';
+      const a = document.createElement('div'); a.className='addr'; a.innerHTML = PIN; a.appendChild(document.createTextNode(p.addr || ''));
+      l.append(b,s,a);
+      const q = document.createElement('div'); q.className='qty';
+      const n = document.createElement('b'); n.textContent = fmt(+p.qtd||0);
+      const u = document.createElement('small'); u.textContent = 'saquinhos';
+      q.append(n,u); el.append(l,q); grid.appendChild(el);
+    });
+  }
+
+  if(typeof d.mockup === 'string' && d.mockup.startsWith('data:image/')){
+    $('mockImg').src = d.mockup; $('blkMock').hidden = false;
+  }
+  if(d.acao){ $('acaoTxt').textContent = d.acao; $('blkAcao').hidden = false; }
+
+  renderCmp(showVal);
+
+  if(d.periodo){
+    $('blkVig').hidden = false; $('divVig').hidden = false;
+    $('vigTxt').textContent = d.periodo;
+    if(d.validade) $('vigSub').textContent = 'Proposta válida até ' + d.validade;
+  }
+  if(showVal){
+    $('blkInv').hidden = false;
+    $('invV').textContent = 'R$ ' + fmt(preco);
+    $('invS').textContent = (pads.length ? fmt(total)+' saquinhos · '+pads.length+' padaria'+(pads.length>1?'s':'') : '') + (d.gramas ? (pads.length?' · ':'') + d.gramas + 'kg' : '');
+  }
+  if(d.obs){ $('obsTxt').textContent = d.obs; $('blkObs').hidden = false; }
+  if(d.contato) $('contato').textContent = d.contato;
+  if(d.validade){ $('validade').textContent = 'Válida até ' + d.validade; $('validade').hidden = false; }
+}
+
+const data = decode();
+render(data || {});
+</script>
+</body>
+</html>

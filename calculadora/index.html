@@ -496,9 +496,24 @@ body {
     </div>
 
     <div class="field" style="margin-bottom:8px">
+      <label>Formato da página do cliente</label>
+      <select id="prop-formato">
+        <option value="proposta">Proposta resumida (com valor)</option>
+        <option value="apresentacao">Apresentação completa (modelo PremiaPão)</option>
+      </select>
+    </div>
+    <div class="field" id="mostrarValorWrap" style="margin-bottom:8px;display:none">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="prop-mostrar-valor" style="width:auto;margin:0">
+        Mostrar o valor do investimento na página
+      </label>
+      <div style="font-size:11px;color:var(--fg2);margin-top:3px">Desmarcado = só apresentação, sem nenhum valor.</div>
+    </div>
+
+    <div class="field" style="margin-bottom:8px">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
         <input type="checkbox" id="prop-exclusiva" style="width:auto;margin:0">
-        Campanha exclusiva (página especial)
+        Campanha exclusiva (garantias + ação especial)
       </label>
     </div>
     <div id="exclusivaFields" style="display:none">
@@ -863,11 +878,18 @@ function gerarLinkProposta(){
       qtd: parseInt(document.getElementById('pqty-'+p.id).value)
     }));
 
-  if(padarias.length === 0){ alert('Selecione ao menos uma padaria.'); return; }
-  if(preco <= 0){ alert('Informe o valor cobrado do anunciante.'); return; }
+  const formato   = document.getElementById('prop-formato').value;
+  const exclusiva = document.getElementById('prop-exclusiva').checked;
+  const apres     = formato === 'apresentacao' || exclusiva;
+  // Na apresentação o valor só entra se marcado; na proposta resumida o valor é o centro da página
+  const mostrarValor = formato === 'apresentacao' ? document.getElementById('prop-mostrar-valor').checked : true;
+
+  if(!apres && padarias.length === 0){ alert('Selecione ao menos uma padaria.'); return; }
+  if(mostrarValor && preco <= 0){ alert('Informe o valor cobrado do anunciante (ou desmarque "Mostrar o valor").'); return; }
 
   const payload = {
-    anunciante, preco, gramas: g,
+    anunciante, preco: mostrarValor ? preco : 0, gramas: g,
+    mostrarValor, formato,
     padarias,
     periodo, validade, obs, contato,
     mockup: mockupBase64 || '',
@@ -876,24 +898,28 @@ function gerarLinkProposta(){
     extras: []  // nunca passa custos internos
   };
 
-  const exclusiva = document.getElementById('prop-exclusiva').checked;
   payload.exclusiva = exclusiva;
   if(exclusiva){
     payload.segmento = document.getElementById('prop-segmento').value.trim();
     payload.acao     = document.getElementById('prop-acao').value.trim();
   }
 
-  const hash   = btoa(encodeURIComponent(JSON.stringify(payload)));
+  const enc    = o => btoa(encodeURIComponent(JSON.stringify(o)));
+  const hash   = enc(payload);                       // vai para o cliente (sem valor se estiver oculto)
+  const editHash = enc({...payload, preco});         // só para você: guarda o valor para editar depois
   const base   = location.href.replace(/\/calculadora\/?.*$/, '');
-  const url    = base + (exclusiva ? '/campanha-exclusiva/#' : '/proposta/#') + hash;
+  const url    = base + (apres ? '/apresentacao/#' : '/proposta/#') + hash;
 
   document.getElementById('linkOut').value = url;
-  document.getElementById('editLink').href = base + '/calculadora/#' + hash;
+  document.getElementById('editLink').href = base + '/calculadora/#' + editHash;
   document.getElementById('linkBox').style.display = '';
   document.getElementById('copyFeedback').style.display = 'none';
 }
 
 document.getElementById('btnGerar').addEventListener('click', gerarLinkProposta);
+document.getElementById('prop-formato').addEventListener('change', function(){
+  document.getElementById('mostrarValorWrap').style.display = this.value === 'apresentacao' ? '' : 'none';
+});
 document.getElementById('prop-exclusiva').addEventListener('change', function(){
   document.getElementById('exclusivaFields').style.display = this.checked ? '' : 'none';
 });
@@ -1027,6 +1053,10 @@ function carregarProposta(raw){
 
   setLogo(d.logo || '');
 
+  const fmtSel = d.formato || ((d.exclusiva || d.segmento || d.acao) ? 'apresentacao' : 'proposta');
+  document.getElementById('prop-formato').value = fmtSel;
+  document.getElementById('prop-mostrar-valor').checked = d.mostrarValor !== false;
+  document.getElementById('mostrarValorWrap').style.display = fmtSel === 'apresentacao' ? '' : 'none';
   const exc = d.exclusiva === true || !!(d.segmento || d.acao);
   document.getElementById('prop-exclusiva').checked = exc;
   document.getElementById('exclusivaFields').style.display = exc ? '' : 'none';
