@@ -454,9 +454,28 @@ body {
     <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
     <div class="card-title" style="margin-bottom:12px">Dados da Proposta</div>
 
+    <div class="field" style="margin-bottom:12px;padding:10px;border:1px dashed var(--border);border-radius:9px">
+      <label>Editar proposta já gerada (cole o link)</label>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="loadLink" placeholder="Cole aqui o link da proposta…" style="flex:1;min-width:0">
+        <button type="button" id="btnCarregar" style="padding:7px 11px;border-radius:7px;background:var(--accent);color:white;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">Carregar</button>
+      </div>
+      <div id="loadMsg" style="font-size:11px;margin-top:5px;display:none"></div>
+    </div>
+
     <div class="field" style="margin-bottom:8px">
       <label>Nome do Cliente</label>
       <input type="text" id="anunciante" placeholder="Ex: Farmácia São João">
+    </div>
+
+    <div class="field" style="margin-bottom:8px">
+      <label>Logo da empresa</label>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="logoPrev" style="width:84px;height:52px;border-radius:8px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;flex-shrink:0;font-size:10px;color:#999">sem logo</div>
+        <button type="button" id="btnLogo" style="padding:7px 11px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--fg);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Escolher logo</button>
+        <button type="button" id="btnLogoRm" style="display:none;padding:7px 9px;border-radius:7px;background:none;border:none;color:#e55;font-size:12px;cursor:pointer;font-family:inherit">✕ Remover</button>
+      </div>
+      <input type="file" id="logo-file" accept="image/*" style="display:none">
     </div>
 
     <div class="field" style="margin-bottom:8px">
@@ -520,6 +539,7 @@ body {
         <button id="btnCopy" type="button" style="padding:7px 10px;border-radius:7px;background:var(--accent);color:white;border:none;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit">Copiar</button>
       </div>
       <div id="copyFeedback" style="font-size:11px;color:var(--green);margin-top:4px;display:none">✓ Copiado!</div>
+      <div style="font-size:11px;margin-top:6px"><a id="editLink" href="#" target="_blank" style="color:var(--fg2)">Link de edição (só para você — não envie ao cliente)</a></div>
 
       <!-- Encurtador -->
       <div style="margin-top:8px">
@@ -851,10 +871,13 @@ function gerarLinkProposta(){
     padarias,
     periodo, validade, obs, contato,
     mockup: mockupBase64 || '',
+    logo: logoBase64 || '',
+    validadeISO: document.getElementById('prop-validade').value || '',
     extras: []  // nunca passa custos internos
   };
 
   const exclusiva = document.getElementById('prop-exclusiva').checked;
+  payload.exclusiva = exclusiva;
   if(exclusiva){
     payload.segmento = document.getElementById('prop-segmento').value.trim();
     payload.acao     = document.getElementById('prop-acao').value.trim();
@@ -865,6 +888,7 @@ function gerarLinkProposta(){
   const url    = base + (exclusiva ? '/campanha-exclusiva/#' : '/proposta/#') + hash;
 
   document.getElementById('linkOut').value = url;
+  document.getElementById('editLink').href = base + '/calculadora/#' + hash;
   document.getElementById('linkBox').style.display = '';
   document.getElementById('copyFeedback').style.display = 'none';
 }
@@ -922,7 +946,101 @@ document.getElementById('btnCopyShort').addEventListener('click', ()=>{
   }).catch(()=>{ document.execCommand('copy'); });
 });
 
+// ── Logo da empresa ──
+let logoBase64 = '';
+function setLogo(src){
+  logoBase64 = src || '';
+  const prev = document.getElementById('logoPrev');
+  prev.textContent = '';
+  if(logoBase64){
+    const im = document.createElement('img');
+    im.src = logoBase64; im.alt = 'Logo';
+    im.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain';
+    prev.appendChild(im);
+  } else { prev.textContent = 'sem logo'; }
+  document.getElementById('btnLogoRm').style.display = logoBase64 ? '' : 'none';
+}
+document.getElementById('btnLogo').addEventListener('click', ()=>document.getElementById('logo-file').click());
+document.getElementById('btnLogoRm').addEventListener('click', ()=>{ setLogo(''); document.getElementById('logo-file').value=''; });
+document.getElementById('logo-file').addEventListener('change', function(){
+  const file = this.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 320;
+      const r = Math.min(MAX/img.width, MAX/img.height, 1);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      // PNG mantém transparência; outros formatos viram JPEG leve
+      setLogo(file.type === 'image/png' || file.type === 'image/svg+xml' || file.type === 'image/webp'
+        ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.88));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// ── Editar proposta existente (carrega os dados de um link) ──
+function loadMsg(txt, ok){
+  const m = document.getElementById('loadMsg');
+  m.textContent = txt; m.style.color = ok ? 'var(--green)' : '#e55'; m.style.display = 'block';
+}
+function carregarProposta(raw){
+  let d;
+  try{
+    const h = String(raw).trim().split('#').pop();
+    d = JSON.parse(decodeURIComponent(atob(h)));
+    if(!d || !Array.isArray(d.padarias)) throw new Error('formato');
+  }catch(e){ loadMsg('Link inválido. Cole o link completo da proposta (não o encurtado).', false); return false; }
+
+  const set = (id,v)=>{ document.getElementById(id).value = v || ''; };
+  set('anunciante', d.anunciante === 'Anunciante' ? '' : d.anunciante);
+  set('preco', d.preco);
+  if(d.gramas) set('gramas', String(d.gramas));
+  set('prop-periodo', d.periodo);
+  set('prop-validade', d.validadeISO);
+  set('prop-obs-cliente', d.obs);
+  set('prop-contato', d.contato);
+
+  // padarias: marca só as da proposta, com a quantidade salva
+  PADARIAS.forEach(p=>{
+    const hit = d.padarias.find(x=>x.nome===p.nome && x.local===p.local);
+    document.getElementById('chk-'+p.id).checked = !!hit;
+    if(hit){
+      const sel = document.getElementById('pqty-'+p.id);
+      if(![...sel.options].some(o=>+o.value===+hit.qtd)){
+        const o = document.createElement('option'); o.value = hit.qtd; o.textContent = String(hit.qtd).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+        sel.appendChild(o);
+      }
+      sel.value = String(hit.qtd);
+    }
+  });
+
+  // mockup
+  mockupBase64 = d.mockup || '';
+  const has = !!mockupBase64;
+  document.getElementById('mockupThumb').src = mockupBase64;
+  document.getElementById('mockupPreview').style.display = has ? '' : 'none';
+  document.getElementById('mockupPlaceholder').style.display = has ? 'none' : '';
+
+  setLogo(d.logo || '');
+
+  const exc = d.exclusiva === true || !!(d.segmento || d.acao);
+  document.getElementById('prop-exclusiva').checked = exc;
+  document.getElementById('exclusivaFields').style.display = exc ? '' : 'none';
+  set('prop-segmento', d.segmento);
+  set('prop-acao', d.acao);
+
+  calc();
+  loadMsg('✓ Proposta carregada. Ajuste o que precisar e gere um novo link.', true);
+  return true;
+}
+document.getElementById('btnCarregar').addEventListener('click', ()=>carregarProposta(document.getElementById('loadLink').value));
+
 buildPadList();
 setDate();
 calc();
+if(location.hash.length > 1){ carregarProposta(location.hash.slice(1)); }
 </script>

@@ -29,6 +29,10 @@ h1,h2,h3,.num{font-family:'Space Grotesk',sans-serif}
 .hero h1{font-size:clamp(30px,6.4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--accent2)}
 .hero p.lead{margin:18px auto 0;max-width:560px;color:var(--fg2);font-size:16px;text-wrap:balance}
+.logo-chip{display:block;width:fit-content;max-width:100%;margin:30px auto 0;background:#fff;border-radius:16px;padding:14px 26px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.logo-chip img{display:block;max-height:64px;max-width:240px;width:auto;height:auto;pointer-events:none;user-select:none}
+.logo-chip[hidden]{display:none}
+.logo-chip + .for{margin-top:16px}
 .for{margin-top:30px;display:inline-block;border:1px solid var(--border);background:rgba(255,255,255,.05);border-radius:12px;padding:12px 24px}
 .for span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
 .for strong{font-family:'Space Grotesk',sans-serif;font-size:20px}
@@ -117,6 +121,7 @@ footer strong{color:var(--fg2)}
     <div><span class="seal">★ Campanha exclusiva</span></div>
     <h1>Uma campanha <em>só sua</em><br>na mesa de toda a região</h1>
     <p class="lead">O saquinho de pão inteiro com a sua marca, sem concorrente no seu segmento, em padarias de Cotia e Granja Viana.</p>
+    <div id="logoWrap" class="logo-chip" hidden><img id="logoImg" alt="Logo" draggable="false"></div>
     <div class="for"><span>Apresentação preparada para</span><strong id="empresa">Sua Empresa</strong></div>
   </div>
 </header>
@@ -258,6 +263,9 @@ function render(d){
     el.append(l,q); grid.appendChild(el);
   });
 
+  if(typeof d.logo === 'string' && d.logo.startsWith('data:image/')){
+    $('logoImg').src = d.logo; $('logoWrap').hidden = false;
+  }
   if(typeof d.mockup === 'string' && d.mockup.startsWith('data:image/')){
     $('mockImg').src = d.mockup; $('secMockup').hidden = false;
   }
