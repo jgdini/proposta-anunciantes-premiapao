@@ -127,6 +127,19 @@ body {
   outline: none; font-family: inherit; min-width: 76px; font-variant-numeric: tabular-nums; text-align: center;
 }
 .pad-row.disabled select { pointer-events: none; opacity: 0.6; }
+.pad-row { grid-template-columns: 20px 1fr auto 26px; }
+.pad-edit-btn { width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--fg2);cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;padding:0 }
+.pad-edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+.pad-row.disabled .pad-edit-btn { pointer-events: auto; }
+.pad-edit { grid-column: 1 / -1; display: none; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--border); cursor: default; }
+.pad-row.editing .pad-edit { display: flex; }
+.pad-edit input[type=text] { width:100%; font-size:12px; padding:6px 8px; border-radius:6px; background:var(--surface); border:1px solid var(--border); color:var(--fg); font-family:inherit; }
+.pad-edit-actions { display:flex; justify-content:space-between; align-items:center; }
+.pad-del { background:none;border:none;color:#e55;font-size:11px;cursor:pointer;font-family:inherit;padding:2px 0 }
+.pad-actions { display:flex; gap:12px; align-items:center; margin:2px 0 8px; font-size:12px; }
+.pad-add { background:var(--surface2);border:1px dashed var(--border);color:var(--fg);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit }
+.pad-add:hover { border-color: var(--accent); color: var(--accent); }
+.pad-reset { background:none;border:none;color:var(--fg3);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0 }
 .pad-total-line {
   display: flex; justify-content: space-between; align-items: center;
   font-size: 12px; color: var(--fg2); font-weight: 500;
@@ -346,6 +359,11 @@ body {
     <div class="field">
       <label>Padarias da campanha</label>
       <div class="pad-list" id="pad-list"></div>
+      <div class="pad-actions">
+        <button type="button" class="pad-add" id="btnAddPad">＋ Adicionar padaria</button>
+        <button type="button" class="pad-reset" id="btnResetPad">restaurar lista original</button>
+        <span style="color:var(--fg3);font-size:11px">toque em ✎ para editar</span>
+      </div>
       <div class="pad-total-line">
         <span>Total de saquinhos</span>
         <strong id="pad-total-display">30.000</strong>
@@ -509,6 +527,13 @@ body {
       </label>
       <div style="font-size:11px;color:var(--fg2);margin-top:3px">Desmarcado = só apresentação, sem nenhum valor.</div>
     </div>
+    <div class="field" id="mostrarPadWrap" style="margin-bottom:8px;display:none">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="prop-mostrar-padarias" style="width:auto;margin:0">
+        Mostrar as padarias na página
+      </label>
+      <div style="font-size:11px;color:var(--fg2);margin-top:3px">Desmarcado = página só para mostrar o trabalho, sem lista de padarias.</div>
+    </div>
 
     <div class="field" style="margin-bottom:8px">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
@@ -605,30 +630,97 @@ function fmtPt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'
 function brl0(n){return 'R$ '+fmtPt(n);}
 const PIN_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
 
-// ── Padarias ──
-function buildPadList(){
+// ── Padarias (editáveis) ──
+const PADARIAS_PADRAO = PADARIAS.map(p=>({...p}));
+const LS_KEY = 'pp_padarias_v1';
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function savePadarias(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(PADARIAS)); }catch(e){}
+}
+(function loadSaved(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const arr = JSON.parse(raw);
+    if(Array.isArray(arr) && arr.length && arr.every(x=>x && x.id && typeof x.nome==='string')){
+      PADARIAS.splice(0, PADARIAS.length, ...arr);
+    }
+  }catch(e){}
+})();
+function newPadId(){ return 'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); }
+function qtyOptions(cur){
+  const vals = [...new Set([...QTY_OPTS, 7500, +cur])].filter(v=>v>0).sort((a,b)=>a-b);
+  return vals.map(v=>`<option value="${v}"${v===+cur?' selected':''}>${fmtPt(v)}</option>`).join('');
+}
+function buildPadList(keepState=true){
   const list = document.getElementById('pad-list');
+  // guarda o estado atual (marcada/quantidade/editando) antes de redesenhar
+  const state = {};
+  if(keepState){
+    PADARIAS.forEach(p=>{
+      const c=document.getElementById('chk-'+p.id), q=document.getElementById('pqty-'+p.id), r=document.getElementById('pr-'+p.id);
+      if(c&&q) state[p.id]={checked:c.checked, qty:q.value, editing:!!(r&&r.classList.contains('editing'))};
+    });
+  }
   list.innerHTML = '';
   PADARIAS.forEach(p=>{
+    const st = state[p.id];
+    const qtd = st ? +st.qty : p.qtd;
     const row = document.createElement('div');
-    row.className = 'pad-row';
+    row.className = 'pad-row' + (st&&st.editing?' editing':'');
     row.id = 'pr-'+p.id;
-    const opts = QTY_OPTS.map(v=>`<option value="${v}"${v===p.qtd?' selected':''}>${QTY_LABEL[v]}</option>`).join('');
     row.innerHTML = `
-      <input type="checkbox" id="chk-${p.id}" checked>
-      <div class="pad-row-name">${p.nome}<span>${p.local}</span></div>
-      <select id="pqty-${p.id}">${opts}</select>`;
+      <input type="checkbox" id="chk-${p.id}"${(!st||st.checked)?' checked':''}>
+      <div class="pad-row-name"><b style="font-weight:500" data-k="nome">${esc(p.nome)}</b><span data-k="loc">${esc(p.local)}</span></div>
+      <select id="pqty-${p.id}">${qtyOptions(qtd)}</select>
+      <button type="button" class="pad-edit-btn" title="Editar padaria" aria-label="Editar padaria">✎</button>
+      <div class="pad-edit">
+        <input type="text" data-f="nome"  value="${esc(p.nome)}"  placeholder="Nome da padaria">
+        <input type="text" data-f="local" value="${esc(p.local)}" placeholder="Bairro / região">
+        <input type="text" data-f="addr"  value="${esc(p.addr)}"  placeholder="Endereço">
+        <div class="pad-edit-actions"><button type="button" class="pad-del">Remover esta padaria</button><span style="font-size:11px;color:var(--fg3)">salvo automaticamente</span></div>
+      </div>`;
     list.appendChild(row);
     const chk = row.querySelector('#chk-'+p.id);
     const sel = row.querySelector('#pqty-'+p.id);
     chk.addEventListener('change', calc);
     sel.addEventListener('change', calc);
+    row.querySelector('.pad-edit-btn').addEventListener('click', e=>{ e.stopPropagation(); row.classList.toggle('editing'); });
+    row.querySelectorAll('.pad-edit input').forEach(inp=>{
+      inp.addEventListener('click', e=>e.stopPropagation());
+      inp.addEventListener('input', ()=>{
+        p[inp.dataset.f] = inp.value;
+        row.querySelector('[data-k=nome]').textContent = p.nome || '(sem nome)';
+        row.querySelector('[data-k=loc]').textContent = p.local || '';
+        savePadarias(); calc();
+      });
+    });
+    row.querySelector('.pad-del').addEventListener('click', e=>{
+      e.stopPropagation();
+      const i = PADARIAS.findIndex(x=>x.id===p.id);
+      if(i>=0) PADARIAS.splice(i,1);
+      savePadarias(); buildPadList(); calc();
+    });
     row.addEventListener('click', e=>{
-      if(e.target===chk||e.target===sel||e.target.closest('select'))return;
+      if(e.target.closest('select,button,input,.pad-edit'))return;
       chk.checked=!chk.checked; calc();
     });
   });
 }
+document.getElementById('btnAddPad').addEventListener('click', ()=>{
+  const id = newPadId();
+  PADARIAS.push({id, nome:'Nova padaria', local:'', addr:'', qtd:5000});
+  savePadarias(); buildPadList();
+  const row = document.getElementById('pr-'+id);
+  row.classList.add('editing');
+  const inp = row.querySelector('[data-f=nome]'); inp.focus(); inp.select();
+  calc();
+});
+document.getElementById('btnResetPad').addEventListener('click', ()=>{
+  PADARIAS.splice(0, PADARIAS.length, ...PADARIAS_PADRAO.map(p=>({...p})));
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  buildPadList(false); calc();
+});
 
 // ── Custos extras ──
 let extrasData = [];
@@ -767,8 +859,8 @@ function updateProposta(g, totalQtd, q, clich, impr, preco, totalExtras, totalCu
     div.className='prop-pad-item';
     div.innerHTML=`
       <div class="prop-pad-info">
-        <div class="prop-pad-name">${p.nome} — ${p.local}</div>
-        <div class="prop-pad-addr">${PIN_SVG}${p.addr}</div>
+        <div class="prop-pad-name">${esc(p.nome)}${p.local?' — '+esc(p.local):''}</div>
+        <div class="prop-pad-addr">${PIN_SVG}${esc(p.addr)}</div>
       </div>
       <div class="prop-pad-qty">${fmtPt(qty)}<span>saquinhos</span></div>`;
     propList.appendChild(div);
@@ -881,6 +973,8 @@ function gerarLinkProposta(){
   const formato   = document.getElementById('prop-formato').value;
   const exclusiva = document.getElementById('prop-exclusiva').checked;
   const apres     = formato === 'apresentacao' || exclusiva;
+  // Padarias: na apresentação só aparecem se marcado; na proposta resumida sempre
+  const mostrarPadarias = formato === 'apresentacao' ? document.getElementById('prop-mostrar-padarias').checked : true;
   // Na apresentação o valor só entra se marcado; na proposta resumida o valor é o centro da página
   const mostrarValor = formato === 'apresentacao' ? document.getElementById('prop-mostrar-valor').checked : true;
 
@@ -889,8 +983,8 @@ function gerarLinkProposta(){
 
   const payload = {
     anunciante, preco: mostrarValor ? preco : 0, gramas: g,
-    mostrarValor, formato,
-    padarias,
+    mostrarValor, formato, mostrarPadarias,
+    padarias: mostrarPadarias ? padarias : [],
     periodo, validade, obs, contato,
     mockup: mockupBase64 || '',
     logo: logoBase64 || '',
@@ -906,7 +1000,7 @@ function gerarLinkProposta(){
 
   const enc    = o => btoa(encodeURIComponent(JSON.stringify(o)));
   const hash   = enc(payload);                       // vai para o cliente (sem valor se estiver oculto)
-  const editHash = enc({...payload, preco});         // só para você: guarda o valor para editar depois
+  const editHash = enc({...payload, preco, padarias});         // só para você: guarda o valor para editar depois
   const base   = location.href.replace(/\/calculadora\/?.*$/, '');
   const url    = base + (apres ? '/apresentacao/#' : '/proposta/#') + hash;
 
@@ -918,6 +1012,7 @@ function gerarLinkProposta(){
 
 document.getElementById('btnGerar').addEventListener('click', gerarLinkProposta);
 document.getElementById('prop-formato').addEventListener('change', function(){
+  document.getElementById('mostrarPadWrap').style.display = this.value === 'apresentacao' ? '' : 'none';
   document.getElementById('mostrarValorWrap').style.display = this.value === 'apresentacao' ? '' : 'none';
 });
 document.getElementById('prop-exclusiva').addEventListener('change', function(){
@@ -1030,19 +1125,28 @@ function carregarProposta(raw){
   set('prop-obs-cliente', d.obs);
   set('prop-contato', d.contato);
 
-  // padarias: marca só as da proposta, com a quantidade salva
+  // padarias: inclui as que não existem na lista (editadas/novas) e marca só as da proposta
+  d.padarias.forEach(x=>{
+    if(!PADARIAS.some(p=>p.nome===x.nome && p.local===x.local)){
+      PADARIAS.push({id:newPadId(), nome:x.nome||'', local:x.local||'', addr:x.addr||'', qtd:+x.qtd||5000});
+    }
+  });
+  if(d.padarias.length) savePadarias();
+  buildPadList(false);
   PADARIAS.forEach(p=>{
     const hit = d.padarias.find(x=>x.nome===p.nome && x.local===p.local);
     document.getElementById('chk-'+p.id).checked = !!hit;
     if(hit){
       const sel = document.getElementById('pqty-'+p.id);
       if(![...sel.options].some(o=>+o.value===+hit.qtd)){
-        const o = document.createElement('option'); o.value = hit.qtd; o.textContent = String(hit.qtd).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+        const o = document.createElement('option'); o.value = hit.qtd; o.textContent = fmtPt(+hit.qtd);
         sel.appendChild(o);
       }
       sel.value = String(hit.qtd);
     }
   });
+  document.getElementById('prop-mostrar-padarias').checked =
+    d.mostrarPadarias === undefined ? d.padarias.length > 0 : d.mostrarPadarias === true;
 
   // mockup
   mockupBase64 = d.mockup || '';
@@ -1057,6 +1161,7 @@ function carregarProposta(raw){
   document.getElementById('prop-formato').value = fmtSel;
   document.getElementById('prop-mostrar-valor').checked = d.mostrarValor !== false;
   document.getElementById('mostrarValorWrap').style.display = fmtSel === 'apresentacao' ? '' : 'none';
+  document.getElementById('mostrarPadWrap').style.display = fmtSel === 'apresentacao' ? '' : 'none';
   const exc = d.exclusiva === true || !!(d.segmento || d.acao);
   document.getElementById('prop-exclusiva').checked = exc;
   document.getElementById('exclusivaFields').style.display = exc ? '' : 'none';
