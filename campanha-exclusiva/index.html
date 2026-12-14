@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campanha Exclusiva PremiaPão</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#120708; --bg2:#1c0d0f; --surface:#241214; --border:rgba(255,255,255,.10);
+  --fg:#fbf6f1; --fg2:rgba(251,246,241,.68); --fg3:rgba(251,246,241,.42);
+  --accent:#e0343b; --accent2:#ff8a8f; --gold:#e8b75a;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.num{font-family:'Space Grotesk',sans-serif}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;padding:64px 0 72px;text-align:center;
+  background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(224,52,59,.38),transparent 70%),linear-gradient(180deg,#1f0a0c,var(--bg))}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:36px}
+.brand-mark{width:40px;height:40px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+.brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px}
+.seal{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(232,183,90,.5);color:var(--gold);
+  background:rgba(232,183,90,.08);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:6px 14px;border-radius:99px;margin-bottom:22px}
+.hero h1{font-size:clamp(30px,6.4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--accent2)}
+.hero p.lead{margin:18px auto 0;max-width:560px;color:var(--fg2);font-size:16px;text-wrap:balance}
+.for{margin-top:30px;display:inline-block;border:1px solid var(--border);background:rgba(255,255,255,.05);border-radius:12px;padding:12px 24px}
+.for span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
+.for strong{font-family:'Space Grotesk',sans-serif;font-size:20px}
+
+/* SECTIONS */
+section{padding:56px 0 0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin-bottom:12px}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--border)}
+h2{font-size:clamp(22px,4vw,30px);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--fg2);margin-top:8px;max-width:620px}
+
+/* PILARES */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.pillar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 20px;min-width:0}
+.pillar .ico{width:40px;height:40px;border-radius:10px;background:rgba(224,52,59,.16);color:var(--accent2);display:grid;place-items:center;margin-bottom:14px}
+.pillar h3{font-size:17px;font-weight:700;margin-bottom:6px;line-height:1.25}
+.pillar p{font-size:13.5px;color:var(--fg2)}
+.pillar .tag{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;color:var(--gold);word-break:break-word}
+
+/* NÚMEROS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.stat{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--border);border-radius:16px;padding:22px 12px;text-align:center}
+.stat .num{font-size:clamp(26px,5vw,38px);font-weight:800;color:var(--accent2);line-height:1;font-variant-numeric:tabular-nums}
+.stat .lbl{margin-top:6px;font-size:12px;color:var(--fg2);line-height:1.3}
+
+/* PADARIAS */
+.pads{display:grid;gap:10px;margin-top:24px}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.pad>div:first-child{min-width:0}
+.pad b{display:block;font-size:15px}
+.pad small{display:block;color:var(--fg2);font-size:13px}
+.pad .addr{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:13px;color:var(--fg3)}
+.pad .qty{text-align:right;flex-shrink:0}
+.pad .qty .num{font-size:20px;font-weight:700;color:var(--accent2)}
+.pad .qty small{font-size:11px;color:var(--fg3)}
+
+/* MOCKUP */
+.mock{margin-top:24px;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--surface)}
+.mock img{display:block;width:100%;max-height:480px;object-fit:contain;background:#0d0506;-webkit-user-drag:none;user-select:none;pointer-events:none}
+
+/* AÇÃO ESPECIAL */
+.acao{margin-top:24px;border-radius:18px;padding:26px 24px;border:1px solid rgba(232,183,90,.4);
+  background:linear-gradient(135deg,rgba(232,183,90,.14),rgba(224,52,59,.10))}
+.acao h3{font-size:19px;color:var(--gold);margin-bottom:8px}
+.acao p{color:var(--fg);white-space:pre-line}
+
+/* VIGÊNCIA */
+.vig{margin-top:24px;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.vig .ico{width:40px;height:40px;border-radius:10px;background:rgba(224,52,59,.16);color:var(--accent2);display:grid;place-items:center;flex-shrink:0}
+.vig strong{display:block}
+.vig span{font-size:13px;color:var(--fg2)}
+
+/* INVESTIMENTO */
+.invest{margin-top:24px;border-radius:20px;padding:36px 22px;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#c4262d,#8f161c)}
+.invest::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% -10%,rgba(255,255,255,.2),transparent 70%)}
+.invest>*{position:relative}
+.invest .l{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.invest .v{font-family:'Space Grotesk',sans-serif;font-size:clamp(38px,8vw,64px);font-weight:800;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.invest .s{margin-top:8px;font-size:13px;color:rgba(255,255,255,.75)}
+.notes{margin-top:18px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;padding:14px 18px;color:var(--fg2);white-space:pre-line}
+
+/* FOOTER */
+footer{margin-top:64px;padding:36px 0 calc(36px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--border);background:#0c0405}
+footer p{font-size:12px;color:var(--fg3);line-height:1.9}
+footer strong{color:var(--fg2)}
+.validade{display:inline-flex;margin-top:14px;font-size:12px;font-weight:600;color:#1a1208;background:var(--gold);padding:5px 12px;border-radius:99px}
+
+@media (max-width:640px){
+  .pillars{grid-template-columns:1fr}
+  .stats{gap:8px}
+  .stat{padding:18px 6px}
+  .pad{align-items:flex-start}
+}
+@media print{ body{background:#fff;color:#000} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M10 2C8 2 4 4 4 9c0 4 2.5 7 6 7s6-3 6-7c0-5-4-7-6-7z" fill="#fff" opacity=".92"/><path d="M7 10c1 1.5 5 1.5 6 0" stroke="#e0343b" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+      <span class="brand-name">PremiaPão</span>
+    </div>
+    <div><span class="seal">★ Campanha exclusiva</span></div>
+    <h1>Uma campanha <em>só sua</em><br>na mesa de toda a região</h1>
+    <p class="lead">O saquinho de pão inteiro com a sua marca, sem concorrente no seu segmento, em padarias de Cotia e Granja Viana.</p>
+    <div class="for"><span>Apresentação preparada para</span><strong id="empresa">Sua Empresa</strong></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <div class="eyebrow">O que torna esta campanha exclusiva</div>
+    <h2>Três garantias que ninguém mais recebe</h2>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Exclusividade de segmento</h3>
+        <p>Nenhum concorrente do seu ramo anuncia nas padarias participantes durante a campanha.</p>
+        <span class="tag" id="segmentoTag"></span>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></div>
+        <h3>Saquinho 100% da sua marca</h3>
+        <p>Toda a tiragem leva só a sua arte. Sem outros anunciantes dividindo a atenção do cliente.</p>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zm0 0h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg></div>
+        <h3>Ação especial</h3>
+        <p>Uma mecânica criada para o público das padarias, transformando o saquinho em ponto de contato direto.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Alcance</div>
+    <h2 id="tituloAlcance">Sua marca em milhares de lares</h2>
+    <div class="stats">
+      <div class="stat"><div class="num" id="stSaq">—</div><div class="lbl">saquinhos com<br>a sua marca</div></div>
+      <div class="stat"><div class="num" id="stPad">—</div><div class="lbl">padarias<br>parceiras</div></div>
+      <div class="stat"><div class="num" id="stFam">—</div><div class="lbl">famílias<br>impactadas</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Pontos de distribuição</div>
+    <h2>Onde o seu saquinho vai estar</h2>
+    <div class="pads" id="pads"></div>
+  </section>
+
+  <section id="secMockup" hidden>
+    <div class="eyebrow">Arte da campanha</div>
+    <h2>Seu anúncio no saquinho</h2>
+    <p class="sub">Arte personalizada, aprovada por você antes da impressão.</p>
+    <div class="mock"><img id="mockImg" alt="Mockup da arte no saquinho" draggable="false"></div>
+  </section>
+
+  <section id="secAcao" hidden>
+    <div class="eyebrow">Ação especial</div>
+    <h2>Mais que um anúncio: uma ação com o público</h2>
+    <div class="acao"><h3>A mecânica da campanha</h3><p id="acaoTexto"></p></div>
+  </section>
+
+  <section id="secVig" hidden>
+    <div class="eyebrow">Vigência</div>
+    <h2>Período da campanha</h2>
+    <div class="vig">
+      <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div><strong id="vigTxt">—</strong><span id="vigSub"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Investimento</div>
+    <h2>Valor da campanha exclusiva</h2>
+    <div class="invest">
+      <div class="l">Investimento total</div>
+      <div class="v" id="invValor">—</div>
+      <div class="s" id="invSub"></div>
+    </div>
+    <div class="notes" id="obs" hidden></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>PremiaPão — Cotia &amp; Granja Viana</strong><br>Publicidade em saquinhos de pão<br><span id="contato"></span></p>
+    <span class="validade" id="validade" hidden></span>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const brl = n => 'R$ ' + fmt(n);
+const PIN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+function decode(){
+  try{
+    const h = location.hash.slice(1);
+    if(!h) return null;
+    return JSON.parse(decodeURIComponent(atob(h)));
+  }catch(e){ return null; }
+}
+
+const DEMO = {
+  anunciante:'Sua Empresa', segmento:'seu segmento', preco:0,
+  padarias:[
+    {nome:'Padaria Exemplo',local:'Granja Viana',addr:'Endereço da padaria',qtd:7500},
+    {nome:'Padaria Exemplo',local:'Cotia',addr:'Endereço da padaria',qtd:7500}
+  ],
+  acao:'', periodo:'', validade:'', obs:'', contato:'', mockup:''
+};
+
+function render(d){
+  const pads = Array.isArray(d.padarias) ? d.padarias : [];
+  const total = pads.reduce((s,p)=>s+(+p.qtd||0),0);
+  const nome = d.anunciante || 'Sua Empresa';
+
+  $('empresa').textContent = nome;
+  document.title = 'Campanha Exclusiva PremiaPão — ' + nome;
+
+  if(d.segmento) $('segmentoTag').textContent = 'Segmento: ' + d.segmento;
+
+  $('stSaq').textContent = fmt(total);
+  $('stPad').textContent = pads.length;
+  $('stFam').textContent = fmt(Math.round(total*2.8/1000)) + 'k';
+  $('tituloAlcance').textContent = fmt(total) + ' saquinhos só com a marca ' + nome;
+
+  const grid = $('pads'); grid.textContent = '';
+  pads.forEach(p=>{
+    const el = document.createElement('div'); el.className = 'pad';
+    const l = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = p.nome || '';
+    const s = document.createElement('small'); s.textContent = p.local || '';
+    const a = document.createElement('div'); a.className = 'addr';
+    a.innerHTML = PIN; a.appendChild(document.createTextNode(p.addr || ''));
+    l.append(b,s,a);
+    const q = document.createElement('div'); q.className = 'qty';
+    const n = document.createElement('div'); n.className = 'num'; n.textContent = fmt(+p.qtd||0);
+    const u = document.createElement('small'); u.textContent = 'saquinhos';
+    q.append(n,u);
+    el.append(l,q); grid.appendChild(el);
+  });
+
+  if(typeof d.mockup === 'string' && d.mockup.startsWith('data:image/')){
+    $('mockImg').src = d.mockup; $('secMockup').hidden = false;
+  }
+  if(d.acao){ $('acaoTexto').textContent = d.acao; $('secAcao').hidden = false; }
+  if(d.periodo){
+    $('vigTxt').textContent = d.periodo;
+    if(d.validade) $('vigSub').textContent = 'Proposta válida até ' + d.validade;
+    $('secVig').hidden = false;
+  }
+
+  if(+d.preco > 0){
+    $('invValor').textContent = brl(+d.preco);
+    $('invSub').textContent = fmt(total)+' saquinhos · '+pads.length+' padaria'+(pads.length>1?'s':'')+' · exclusividade de segmento'+(d.gramas?' · '+d.gramas+'kg':'');
+  } else {
+    $('invValor').textContent = 'Sob consulta';
+  }
+  if(d.obs){ $('obs').textContent = d.obs; $('obs').hidden = false; }
+  if(d.contato) $('contato').textContent = d.contato;
+  if(d.validade){ $('validade').textContent = 'Válida até ' + d.validade; $('validade').hidden = false; }
+}
+
+render(decode() || DEMO);
+</script>
+</body>
+</html>

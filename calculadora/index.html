@@ -476,6 +476,23 @@ body {
       <input type="text" id="prop-contato" placeholder="(11) 99999-9999">
     </div>
 
+    <div class="field" style="margin-bottom:8px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="prop-exclusiva" style="width:auto;margin:0">
+        Campanha exclusiva (página especial)
+      </label>
+    </div>
+    <div id="exclusivaFields" style="display:none">
+      <div class="field" style="margin-bottom:8px">
+        <label>Segmento com exclusividade</label>
+        <input type="text" id="prop-segmento" placeholder="Ex: Academias, Clínicas odontológicas…">
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label>Ação especial (descreva a mecânica)</label>
+        <textarea id="prop-acao" rows="3" placeholder="Ex: QR Code no saquinho com cupom de aula experimental…" style="width:100%;resize:vertical;font-family:inherit;font-size:13px;padding:8px 10px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--fg)"></textarea>
+      </div>
+    </div>
+
     <div class="field" style="margin-bottom:12px">
       <label>Mockup da arte</label>
       <div class="mockup-upload-box" id="mockupUploadBox" onclick="document.getElementById('mockup-file').click()">
@@ -837,9 +854,15 @@ function gerarLinkProposta(){
     extras: []  // nunca passa custos internos
   };
 
+  const exclusiva = document.getElementById('prop-exclusiva').checked;
+  if(exclusiva){
+    payload.segmento = document.getElementById('prop-segmento').value.trim();
+    payload.acao     = document.getElementById('prop-acao').value.trim();
+  }
+
   const hash   = btoa(encodeURIComponent(JSON.stringify(payload)));
   const base   = location.href.replace(/\/calculadora\/?.*$/, '');
-  const url    = base + '/proposta/#' + hash;
+  const url    = base + (exclusiva ? '/campanha-exclusiva/#' : '/proposta/#') + hash;
 
   document.getElementById('linkOut').value = url;
   document.getElementById('linkBox').style.display = '';
@@ -847,6 +870,9 @@ function gerarLinkProposta(){
 }
 
 document.getElementById('btnGerar').addEventListener('click', gerarLinkProposta);
+document.getElementById('prop-exclusiva').addEventListener('change', function(){
+  document.getElementById('exclusivaFields').style.display = this.checked ? '' : 'none';
+});
 
 document.getElementById('btnCopy').addEventListener('click', ()=>{
   const inp = document.getElementById('linkOut');
