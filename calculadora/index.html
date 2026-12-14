@@ -91,6 +91,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .field select:focus, .field input:focus { border-color: var(--accent); }
+.field input[type=checkbox].opt-chk { appearance: auto; -webkit-appearance: checkbox; width: 20px; height: 20px; padding: 0; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; border-radius: 4px; }
+.opt { display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); cursor: pointer; margin: 0 0 8px; transition: border-color .15s, background .15s; }
+.field > label.opt { display: flex; margin-bottom: 8px; font-size: 13px; color: var(--fg); font-weight: 500; }
+.opt:hover { border-color: var(--accent); }
+.opt:has(input:checked) { border-color: var(--accent); }
+.opt small { display: block; font-weight: 400; font-size: 11px; color: var(--fg2); margin-top: 2px; }
+.opt-state { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--fg3); white-space: nowrap; }
+.opt:has(input:checked) .opt-state { color: var(--accent); }
 .select-wrap { position: relative; }
 .select-wrap::after {
   content: ''; position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
@@ -520,25 +528,26 @@ body {
         <option value="apresentacao">Apresentação completa (modelo PremiaPão)</option>
       </select>
     </div>
-    <div class="field" id="mostrarValorWrap" style="margin-bottom:8px;display:none">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-        <input type="checkbox" id="prop-mostrar-valor" style="width:auto;margin:0">
-        Mostrar o valor do investimento na página
+    <div class="field" id="mostrarValorWrap" style="margin-bottom:0">
+      <label class="opt">
+        <input type="checkbox" class="opt-chk" id="prop-mostrar-valor" checked>
+        <span>Mostrar o valor do investimento<small>Desmarque para uma página só de apresentação, sem preço.</small></span>
+        <span class="opt-state" data-for="prop-mostrar-valor"></span>
       </label>
-      <div style="font-size:11px;color:var(--fg2);margin-top:3px">Desmarcado = só apresentação, sem nenhum valor.</div>
     </div>
-    <div class="field" id="mostrarPadWrap" style="margin-bottom:8px;display:none">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-        <input type="checkbox" id="prop-mostrar-padarias" style="width:auto;margin:0">
-        Mostrar as padarias na página
+    <div class="field" id="mostrarPadWrap" style="margin-bottom:8px">
+      <label class="opt">
+        <input type="checkbox" class="opt-chk" id="prop-mostrar-padarias" checked>
+        <span>Mostrar as padarias<small>Desmarque para não listar as padarias na página do cliente.</small></span>
+        <span class="opt-state" data-for="prop-mostrar-padarias"></span>
       </label>
-      <div style="font-size:11px;color:var(--fg2);margin-top:3px">Desmarcado = página só para mostrar o trabalho, sem lista de padarias.</div>
     </div>
 
     <div class="field" style="margin-bottom:8px">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-        <input type="checkbox" id="prop-exclusiva" style="width:auto;margin:0">
-        Campanha exclusiva (garantias + ação especial)
+      <label class="opt">
+        <input type="checkbox" class="opt-chk" id="prop-exclusiva">
+        <span>Campanha exclusiva<small>Inclui garantias de exclusividade e ação especial.</small></span>
+        <span class="opt-state" data-for="prop-exclusiva"></span>
       </label>
     </div>
     <div id="exclusivaFields" style="display:none">
@@ -972,18 +981,17 @@ function gerarLinkProposta(){
 
   const formato   = document.getElementById('prop-formato').value;
   const exclusiva = document.getElementById('prop-exclusiva').checked;
-  const apres     = formato === 'apresentacao' || exclusiva;
-  // Padarias: na apresentação só aparecem se marcado; na proposta resumida sempre
-  const mostrarPadarias = formato === 'apresentacao' ? document.getElementById('prop-mostrar-padarias').checked : true;
-  // Na apresentação o valor só entra se marcado; na proposta resumida o valor é o centro da página
-  const mostrarValor = formato === 'apresentacao' ? document.getElementById('prop-mostrar-valor').checked : true;
+  const mostrarPadarias = document.getElementById('prop-mostrar-padarias').checked;
+  const mostrarValor    = document.getElementById('prop-mostrar-valor').checked;
+  // Esconder valor ou padarias (ou campanha exclusiva) = página de apresentação
+  const apres     = formato === 'apresentacao' || exclusiva || !mostrarValor || !mostrarPadarias;
 
   if(!apres && padarias.length === 0){ alert('Selecione ao menos uma padaria.'); return; }
   if(mostrarValor && preco <= 0){ alert('Informe o valor cobrado do anunciante (ou desmarque "Mostrar o valor").'); return; }
 
   const payload = {
     anunciante, preco: mostrarValor ? preco : 0, gramas: g,
-    mostrarValor, formato, mostrarPadarias,
+    mostrarValor, formato: apres ? 'apresentacao' : 'proposta', mostrarPadarias,
     padarias: mostrarPadarias ? padarias : [],
     periodo, validade, obs, contato,
     mockup: mockupBase64 || '',
@@ -1011,10 +1019,22 @@ function gerarLinkProposta(){
 }
 
 document.getElementById('btnGerar').addEventListener('click', gerarLinkProposta);
-document.getElementById('prop-formato').addEventListener('change', function(){
-  document.getElementById('mostrarPadWrap').style.display = this.value === 'apresentacao' ? '' : 'none';
-  document.getElementById('mostrarValorWrap').style.display = this.value === 'apresentacao' ? '' : 'none';
+function syncOpts(){
+  document.querySelectorAll('.opt-state').forEach(el=>{
+    const c=document.getElementById(el.dataset.for); el.textContent = c.checked ? 'SIM' : 'NÃO';
+  });
+}
+['prop-mostrar-valor','prop-mostrar-padarias','prop-exclusiva'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', ()=>{
+    // esconder valor/padarias só existe na apresentação: troca o formato sozinho
+    if(!document.getElementById('prop-mostrar-valor').checked || !document.getElementById('prop-mostrar-padarias').checked){
+      document.getElementById('prop-formato').value = 'apresentacao';
+    }
+    syncOpts();
+  });
 });
+document.getElementById('prop-formato').addEventListener('change', syncOpts);
+syncOpts();
 document.getElementById('prop-exclusiva').addEventListener('change', function(){
   document.getElementById('exclusivaFields').style.display = this.checked ? '' : 'none';
 });
@@ -1160,10 +1180,10 @@ function carregarProposta(raw){
   const fmtSel = d.formato || ((d.exclusiva || d.segmento || d.acao) ? 'apresentacao' : 'proposta');
   document.getElementById('prop-formato').value = fmtSel;
   document.getElementById('prop-mostrar-valor').checked = d.mostrarValor !== false;
-  document.getElementById('mostrarValorWrap').style.display = fmtSel === 'apresentacao' ? '' : 'none';
-  document.getElementById('mostrarPadWrap').style.display = fmtSel === 'apresentacao' ? '' : 'none';
+  syncOpts();
   const exc = d.exclusiva === true || !!(d.segmento || d.acao);
   document.getElementById('prop-exclusiva').checked = exc;
+  syncOpts();
   document.getElementById('exclusivaFields').style.display = exc ? '' : 'none';
   set('prop-segmento', d.segmento);
   set('prop-acao', d.acao);
