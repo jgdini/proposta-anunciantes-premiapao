@@ -491,11 +491,12 @@ function render(d){
     document.title = 'Apresentação PremiaPão — ' + nome;
     $('heroSub').textContent = 'Uma apresentação pensada para a ' + nome + ': arte exclusiva no saquinho de pão, na mesa de cada família, sem algoritmo e sem ser ignorada.';
   }
-  if(typeof d.logo === 'string' && d.logo.startsWith('data:image/')){
-    $('client').hidden = false; $('clientLogoImg').src = d.logo; $('clientLogo').hidden = false;
+  if(imgSrc(d.logo)){
+    $('client').hidden = false; $('clientLogoImg').src = imgSrc(d.logo); $('clientLogo').hidden = false;
   }
   if(excl){ $('heroBadge').textContent = 'Campanha exclusiva'; }
 
+function imgSrc(v){ if(typeof v!=='string') return ''; if(v.startsWith('data:image/')) return v; return /^[\w\-]+\.(jpe?g|png|webp)$/i.test(v) ? '../mockups/'+v : ''; }
   // Números (a barra só aparece quando há padarias)
   $('stats').hidden = !pads.length;
   if(pads.length){
@@ -532,8 +533,8 @@ function render(d){
     });
   }
 
-  if(typeof d.mockup === 'string' && d.mockup.startsWith('data:image/')){
-    $('mockImg').src = d.mockup; $('blkMock').hidden = false;
+  if(imgSrc(d.mockup)){
+    $('mockImg').src = imgSrc(d.mockup); $('blkMock').hidden = false;
   }
   if(d.acao){ $('acaoTxt').textContent = d.acao; $('blkAcao').hidden = false; }
 

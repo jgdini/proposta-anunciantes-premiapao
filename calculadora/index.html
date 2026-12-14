@@ -574,6 +574,14 @@ body {
         </div>
       </div>
       <input type="file" id="mockup-file" accept="image/*" style="display:none">
+      <div style="margin-top:8px;padding:10px;border:1px dashed var(--border);border-radius:8px;font-size:11px;color:var(--fg2)">
+        <b style="color:var(--fg)">Link curto:</b> imagem embutida deixa o link gigante e impede o encurtador. Guarde as imagens na pasta <code>mockups/</code> do site e digite só o nome do arquivo:
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <input type="text" id="mockupFile" placeholder="mockup: ex. 33hosts.jpg" style="flex:1;min-width:120px;font-size:12px;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--fg);font-family:inherit">
+          <input type="text" id="logoFile" placeholder="logo: ex. 33hosts-logo.png" style="flex:1;min-width:120px;font-size:12px;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--fg);font-family:inherit">
+        </div>
+        <a href="#" id="btnBaixarMock" style="display:inline-block;margin-top:6px;color:var(--accent)">Baixar o mockup otimizado para enviar ao site</a>
+      </div>
     </div>
 
     <button class="btn-gerar" id="btnGerar" type="button">
@@ -582,6 +590,7 @@ body {
     </button>
 
     <div id="linkBox" style="display:none;margin-top:10px">
+      <div id="sizeWarn" style="display:none;font-size:11px;color:#e8a33d;margin-bottom:6px;line-height:1.4"></div>
       <div style="font-size:11px;color:var(--fg2);margin-bottom:5px;font-weight:600">Link gerado — copie e envie ao cliente:</div>
       <div style="display:flex;gap:6px;align-items:center">
         <input type="text" id="linkOut" readonly style="flex:1;font-size:11px;padding:7px 9px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--fg);font-family:monospace;cursor:pointer" onclick="this.select()">
@@ -957,6 +966,13 @@ function removeMockup(){
 }
 
 // ── Gerar link da proposta do cliente ──
+function fileOk(id){ const v=(document.getElementById(id).value||'').trim(); return /^[\w\-]+\.(jpe?g|png|webp)$/i.test(v) ? v : ''; }
+document.getElementById('btnBaixarMock').addEventListener('click', e=>{
+  e.preventDefault();
+  if(!mockupBase64){ alert('Escolha primeiro o mockup acima.'); return; }
+  const a=document.createElement('a'); a.href=mockupBase64;
+  a.download=(document.getElementById('mockupFile').value.trim()||'mockup.jpg'); a.click();
+});
 function gerarLinkProposta(){
   const g = parseInt(document.getElementById('gramas').value);
   const preco = parseFloat(document.getElementById('preco').value) || 0;
@@ -994,8 +1010,8 @@ function gerarLinkProposta(){
     mostrarValor, formato: apres ? 'apresentacao' : 'proposta', mostrarPadarias,
     padarias: mostrarPadarias ? padarias : [],
     periodo, validade, obs, contato,
-    mockup: mockupBase64 || '',
-    logo: logoBase64 || '',
+    mockup: fileOk('mockupFile') || mockupBase64 || '',
+    logo: fileOk('logoFile') || logoBase64 || '',
     validadeISO: document.getElementById('prop-validade').value || '',
     extras: []  // nunca passa custos internos
   };
@@ -1013,6 +1029,9 @@ function gerarLinkProposta(){
   const url    = base + (apres ? '/apresentacao/#' : '/proposta/#') + hash;
 
   document.getElementById('linkOut').value = url;
+  const sw = document.getElementById('sizeWarn');
+  sw.style.display = url.length > 6000 ? '' : 'none';
+  sw.textContent = '⚠ Link com ' + url.length.toLocaleString('pt-BR') + ' caracteres: grande demais para encurtar. Use os campos de arquivo (mockup/logo) acima.';
   document.getElementById('editLink').href = base + '/calculadora/#' + editHash;
   document.getElementById('linkBox').style.display = '';
   document.getElementById('copyFeedback').style.display = 'none';
@@ -1169,13 +1188,16 @@ function carregarProposta(raw){
     d.mostrarPadarias === undefined ? d.padarias.length > 0 : d.mostrarPadarias === true;
 
   // mockup
-  mockupBase64 = d.mockup || '';
+  const isFile = v => typeof v==='string' && /^[\w\-]+\.(jpe?g|png|webp)$/i.test(v);
+  document.getElementById('mockupFile').value = isFile(d.mockup) ? d.mockup : '';
+  document.getElementById('logoFile').value   = isFile(d.logo)   ? d.logo   : '';
+  mockupBase64 = isFile(d.mockup) ? '' : (d.mockup || '');
   const has = !!mockupBase64;
   document.getElementById('mockupThumb').src = mockupBase64;
   document.getElementById('mockupPreview').style.display = has ? '' : 'none';
   document.getElementById('mockupPlaceholder').style.display = has ? 'none' : '';
 
-  setLogo(d.logo || '');
+  setLogo(isFile(d.logo) ? '' : (d.logo || ''));
 
   const fmtSel = d.formato || ((d.exclusiva || d.segmento || d.acao) ? 'apresentacao' : 'proposta');
   document.getElementById('prop-formato').value = fmtSel;
